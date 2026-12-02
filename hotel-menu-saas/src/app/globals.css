@@ -1,0 +1,92 @@
+/**
+ * @file app/globals.css
+ * @description Global styles — Tailwind directives, CSS custom properties,
+ *              smooth scrolling, custom scrollbar, and premium selection styling.
+ */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── CSS Custom Properties (Design Tokens) ─────────────────────────────── */
+:root {
+  --color-charcoal: #1c1c1e;
+  --color-gold: #c9a96e;
+  --color-gold-light: #e4c99a;
+  --color-ivory: #faf8f4;
+  --color-ivory-dark: #f0ede6;
+}
+
+/* ── Base Reset & Defaults ─────────────────────────────────────────────── */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply text-brand-charcoal;
+    font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+  }
+
+  /* Remove default focus ring — replaced with gold outline */
+  *:focus-visible {
+    @apply outline-none ring-2 ring-brand-gold ring-offset-2;
+  }
+
+  /* Premium text selection */
+  ::selection {
+    background-color: rgba(201, 169, 110, 0.25);
+    color: var(--color-charcoal);
+  }
+}
+
+/* ── Custom Scrollbar ──────────────────────────────────────────────────── */
+@layer utilities {
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  /* Thin elegant scrollbar for desktop panels */
+  .scrollbar-elegant::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+  .scrollbar-elegant::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .scrollbar-elegant::-webkit-scrollbar-thumb {
+    @apply bg-brand-gold/30 rounded-full;
+  }
+  .scrollbar-elegant::-webkit-scrollbar-thumb:hover {
+    @apply bg-brand-gold/60;
+  }
+}
+
+/* ── Shimmer Gradient (skeleton loaders) ──────────────────────────────── */
+@layer components {
+  .shimmer {
+    background: linear-gradient(
+      90deg,
+      rgba(255,255,255,0) 0%,
+      rgba(255,255,255,0.6) 50%,
+      rgba(255,255,255,0) 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 2s linear infinite;
+  }
+
+  /* Gold divider rule */
+  .gold-rule {
+    @apply w-16 h-px bg-gradient-to-r from-transparent via-brand-gold to-transparent;
+  }
+
+  /* Luxury glass card */
+  .glass-card {
+    @apply bg-white/80 backdrop-blur-sm border border-brand-ivory-muted;
+  }
+}
