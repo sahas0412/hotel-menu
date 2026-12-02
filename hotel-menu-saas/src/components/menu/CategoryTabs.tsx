@@ -1,7 +1,7 @@
 /**
  * @file components/menu/CategoryTabs.tsx
  * @description Horizontally scrollable category tab bar for the Guest Menu.
- *              Active tab has an animated gold underline indicator (Framer Motion layoutId).
+ *              Active tab has an animated pill indicator (Framer Motion layoutId).
  */
 
 "use client";
@@ -9,6 +9,7 @@
 import { useRef } from "react";
 import { motion } from "framer-motion";
 import { MenuCategory } from "@/types";
+import { useBranding } from "@/context/BrandingContext";
 import { cn } from "@/lib/utils";
 
 interface CategoryTabsProps {
@@ -19,12 +20,18 @@ interface CategoryTabsProps {
   counts?: Record<string, number>;
 }
 
-export function CategoryTabs({ categories, activeCategory, onSelect, counts }: CategoryTabsProps) {
+export function CategoryTabs({
+  categories,
+  activeCategory,
+  onSelect,
+  counts,
+}: CategoryTabsProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
+  const { branding } = useBranding();
+  const primary = branding.primaryColor || "#C9A96E";
 
   const handleSelect = (id: string) => {
     onSelect(id);
-    // Auto-scroll active tab into view
     const el = document.getElementById(`tab-${id}`);
     el?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
   };
@@ -60,7 +67,8 @@ export function CategoryTabs({ categories, activeCategory, onSelect, counts }: C
               {isActive && (
                 <motion.span
                   layoutId="activeTabPill"
-                  className="absolute inset-0 rounded-full bg-brand-ivory-dark border border-brand-gold/30"
+                  className="absolute inset-0 rounded-full bg-brand-ivory-dark border"
+                  style={{ borderColor: `${primary}55` }}
                   transition={{ type: "spring", stiffness: 400, damping: 30 }}
                 />
               )}
@@ -74,9 +82,10 @@ export function CategoryTabs({ categories, activeCategory, onSelect, counts }: C
                     className={cn(
                       "text-[9px] font-semibold px-1.5 py-0.5 rounded-full",
                       isActive
-                        ? "bg-brand-gold text-brand-charcoal"
+                        ? "text-brand-charcoal"
                         : "bg-brand-ivory-dark text-brand-slate"
                     )}
+                    style={isActive ? { backgroundColor: primary } : undefined}
                   >
                     {count}
                   </span>

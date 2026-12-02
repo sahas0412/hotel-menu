@@ -1,13 +1,13 @@
 /**
  * @file components/admin/StatsBar.tsx
  * @description Top statistics bar on the Admin Dashboard showing key metrics:
- *              total items, available, out-of-stock, and category count.
+ *              pending orders, total items, available, and out-of-stock count.
  */
 
 "use client";
 
 import { motion } from "framer-motion";
-import { Package, CheckCircle, XCircle, Tag } from "lucide-react";
+import { Package, CheckCircle, XCircle, BellRing } from "lucide-react";
 import { AdminStats } from "@/types";
 
 interface StatCardProps {
@@ -30,7 +30,9 @@ function StatCard({ label, value, icon: Icon, colour, index }: StatCardProps) {
         <Icon className="w-5 h-5" strokeWidth={1.5} />
       </div>
       <div>
-        <p className="font-body text-2xl font-semibold text-brand-charcoal leading-none">{value}</p>
+        <p className="font-body text-2xl font-semibold text-brand-charcoal leading-none">
+          {value}
+        </p>
         <p className="font-body text-xs text-brand-slate mt-1">{label}</p>
       </div>
     </motion.div>
@@ -43,10 +45,33 @@ interface StatsBarProps {
 
 export function StatsBar({ stats }: StatsBarProps) {
   const cards = [
-    { label: "Total Items",   value: stats.totalItems,   icon: Package,     colour: "bg-blue-50 text-blue-600"   },
-    { label: "Available",     value: stats.availableItems, icon: CheckCircle, colour: "bg-emerald-50 text-emerald-600" },
-    { label: "Out of Stock",  value: stats.outOfStock,   icon: XCircle,     colour: "bg-red-50 text-red-500"     },
-    { label: "Categories",    value: stats.categories,   icon: Tag,         colour: "bg-brand-ivory-dark text-brand-gold-dark" },
+    {
+      label: "Pending Orders",
+      value: stats.pendingOrders ?? 0,
+      icon: BellRing,
+      colour:
+        (stats.pendingOrders ?? 0) > 0
+          ? "bg-amber-50 text-amber-600"
+          : "bg-brand-ivory-dark text-brand-gold-dark",
+    },
+    {
+      label: "Total Items",
+      value: stats.totalItems,
+      icon: Package,
+      colour: "bg-blue-50 text-blue-600",
+    },
+    {
+      label: "Available",
+      value: stats.availableItems,
+      icon: CheckCircle,
+      colour: "bg-emerald-50 text-emerald-600",
+    },
+    {
+      label: "Out of Stock",
+      value: stats.outOfStock,
+      icon: XCircle,
+      colour: "bg-red-50 text-red-500",
+    },
   ];
 
   return (

@@ -23,7 +23,7 @@ export interface MenuItem {
   name: string;
   description: string;
   price: number;
-  currency: string;          // e.g. "USD", "EUR", "INR"
+  currency: string;          // e.g. "USD", "EUR", "LKR"
   category: string;          // matches MenuCategory.id
   imageUrl: string;
   dietaryTags: DietaryTag[];
@@ -31,6 +31,7 @@ export interface MenuItem {
   isFeatured: boolean;       // pinned to top of category
   preparationTime?: number;  // minutes
   calories?: number;
+  sortOrder?: number;
 }
 
 /** Top-level menu category (tab) */
@@ -41,12 +42,36 @@ export interface MenuCategory {
   sortOrder: number;
 }
 
-// ── Cart Types ──────────────────────────────────────────────────────────────
+// ── Cart & Order Types ──────────────────────────────────────────────────────
 
 export interface CartItem {
   menuItem: MenuItem;
   quantity: number;
   specialInstructions?: string;
+}
+
+export type OrderStatus = "pending" | "preparing" | "served" | "cancelled";
+
+export interface OrderItemSnapshot {
+  id: string;
+  name: string;
+  price: number;
+  quantity: number;
+  imageUrl: string;
+}
+
+export interface Order {
+  id: number;
+  orderCode: string;
+  tableNumber: string;
+  guestNotes: string;
+  items: OrderItemSnapshot[];
+  totalAmount: number;
+  currency: string;
+  status: OrderStatus;
+  isRead: boolean;
+  createdAt: string;
+  updatedAt: string;
 }
 
 // ── White-Label / Branding Types ────────────────────────────────────────────
@@ -64,11 +89,19 @@ export interface HotelBranding {
 
 // ── Admin Dashboard Types ───────────────────────────────────────────────────
 
-export type AdminView = "menu" | "categories" | "branding" | "analytics";
+export type AdminView =
+  | "orders"
+  | "menu"
+  | "categories"
+  | "qr"
+  | "branding"
+  | "analytics";
 
 export interface AdminStats {
   totalItems: number;
   availableItems: number;
   outOfStock: number;
   categories: number;
+  pendingOrders?: number;
+  totalOrders?: number;
 }

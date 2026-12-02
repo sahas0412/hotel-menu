@@ -1,11 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
-    // Allow placeholder image domains for development
+    // Allow any uploaded data URLs or external hotel food photo URLs seamlessly
+    unoptimized: true,
     remotePatterns: [
-      { protocol: "https", hostname: "images.unsplash.com" },
-      { protocol: "https", hostname: "picsum.photos" },
-      { protocol: "https", hostname: "via.placeholder.com" },
+      { protocol: "https", hostname: "**" },
     ],
   },
 };

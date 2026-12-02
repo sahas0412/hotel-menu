@@ -8,14 +8,14 @@
 
 "use client";
 
-import { useState } from "react";
-import Image from "next/image";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Plus, Minus, Clock, Flame, Star } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { useCart } from "@/context/CartContext";
+import { useBranding } from "@/context/BrandingContext";
 import { MenuItem } from "@/types";
-import { cn, formatPrice, formatPrepTime } from "@/lib/utils";
+import { cn, formatPrice, formatPrepTime, FALLBACK_FOOD_IMAGE } from "@/lib/utils";
 
 interface MenuCardProps {
   item: MenuItem;
@@ -25,13 +25,30 @@ interface MenuCardProps {
 
 export function MenuCard({ item, index = 0 }: MenuCardProps) {
   const { addItem, increment, decrement, getItemQuantity } = useCart();
+  const { branding } = useBranding();
+  const [imgSrc, setImgSrc] = useState(item.imageUrl || FALLBACK_FOOD_IMAGE);
   const [imgLoaded, setImgLoaded] = useState(false);
   const quantity = getItemQuantity(item.id);
 
-  // Staggered entrance animation
+  useEffect(() => {
+    setImgSrc(item.imageUrl || FALLBACK_FOOD_IMAGE);
+    setImgLoaded(false);
+  }, [item.imageUrl]);
+
+  const primary = branding.primaryColor || "#C9A96E";
+  const currency = branding.currency || item.currency || "USD";
+
   const cardVariants = {
-    hidden:  { opacity: 0, y: 24 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.45, delay: index * 0.07, ease: [0.25, 0.1, 0.25, 1] } },
+    hidden: { opacity: 0, y: 24 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 0.45,
+        delay: Math.min(index, 8) * 0.06,
+        ease: [0.25, 0.1, 0.25, 1],
+      },
+    },
   };
 
   const buttonVariants = {
@@ -59,7 +76,10 @@ export function MenuCard({ item, index = 0 }: MenuCardProps) {
 
       {/* ── Featured Badge ───────────────────────────────────────────── */}
       {item.isFeatured && (
-        <div className="absolute top-3 left-3 z-10 flex items-center gap-1 bg-brand-gold text-brand-charcoal text-[10px] font-body font-semibold tracking-wider uppercase px-2.5 py-1 rounded-full shadow-sm">
+        <div
+          className="absolute top-3 left-3 z-10 flex items-center gap-1 text-brand-charcoal text-[10px] font-body font-semibold tracking-wider uppercase px-2.5 py-1 rounded-full shadow-sm"
+          style={{ backgroundColor: primary }}
+        >
           <Star className="w-2.5 h-2.5 fill-current" />
           Featured
         </div>
@@ -67,23 +87,27 @@ export function MenuCard({ item, index = 0 }: MenuCardProps) {
 
       {/* ── Dish Image ───────────────────────────────────────────────── */}
       <div className="relative h-48 w-full bg-brand-ivory-dark overflow-hidden">
-        {/* Skeleton shimmer while image loads */}
         {!imgLoaded && (
           <div className="absolute inset-0 bg-gradient-to-r from-brand-ivory-dark via-brand-ivory to-brand-ivory-dark shimmer" />
         )}
-        <Image
-          src={item.imageUrl}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={imgSrc}
           alt={item.name}
-          fill
+          loading="lazy"
           className={cn(
-            "object-cover transition-all duration-700",
+            "w-full h-full object-cover transition-all duration-700",
             imgLoaded ? "opacity-100 scale-100" : "opacity-0 scale-105"
           )}
-          sizes="(max-width: 430px) 100vw, 50vw"
           onLoad={() => setImgLoaded(true)}
+          onError={() => {
+            if (imgSrc !== FALLBACK_FOOD_IMAGE) {
+              setImgSrc(FALLBACK_FOOD_IMAGE);
+            }
+            setImgLoaded(true);
+          }}
         />
-        {/* Gradient overlay at bottom of image */}
-        <div className="absolute inset-0 bg-gradient-to-t from-white/20 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-white/20 to-transparent pointer-events-none" />
       </div>
 
       {/* ── Card Body ────────────────────────────────────────────────── */}
@@ -95,7 +119,7 @@ export function MenuCard({ item, index = 0 }: MenuCardProps) {
           </h3>
           <div className="text-right shrink-0">
             <span className="font-body font-semibold text-brand-charcoal text-base">
-              {formatPrice(item.price, item.currency)}
+              {formatPrice(item.price, currency)}
             </span>
           </div>
         </div>
@@ -136,7 +160,6 @@ export function MenuCard({ item, index = 0 }: MenuCardProps) {
         <div className="pt-1">
           <AnimatePresence mode="wait">
             {quantity === 0 ? (
-              /* "Add to Order" button */
               <motion.button
                 key="add"
                 initial={{ opacity: 0, scale: 0.9 }}
@@ -158,7 +181,6 @@ export function MenuCard({ item, index = 0 }: MenuCardProps) {
                 Add to Order
               </motion.button>
             ) : (
-              /* Quantity stepper */
               <motion.div
                 key="qty"
                 initial={{ opacity: 0, scale: 0.9 }}
@@ -181,7 +203,8 @@ export function MenuCard({ item, index = 0 }: MenuCardProps) {
                   key={quantity}
                   initial={{ scale: 0.7, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
-                  className="w-10 text-center font-body font-bold text-brand-gold text-sm select-none"
+                  className="w-10 text-center font-body font-bold text-sm select-none"
+                  style={{ color: primary }}
                 >
                   {quantity}
                 </motion.span>
